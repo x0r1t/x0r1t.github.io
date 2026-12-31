@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import PixelSprite from '../components/PixelSprite.astro';
+---
+
+<BaseLayout title="Page not found" description="This page drifted out of orbit." noindex>
+  <div class="page">
+    <div class="shell nf">
+      <div>
+        <div class="nf__sprite">
+          <PixelSprite name="alien" size={64} />
+        </div>
+        <p class="nf__code">404</p>
+        <h1 class="nf__title">Lost in space</h1>
+        <p class="nf__body">
+          This page doesn't exist — it was renamed, moved, or never orbited in the first place.
+        </p>
+        <a class="arrow-link" href="/">
+          Back home <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

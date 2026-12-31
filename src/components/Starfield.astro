@@ -1,0 +1,216 @@
+---
+/**
+ * A low-resolution pixel starfield: chunky stars, hollow pixel circles and
+ * sparkles, scaled up with `image-rendering: pixelated`. Colours come from
+ * the theme tokens so light and dark each get their own palette.
+ * Visitors who prefer reduced motion get one static frame instead.
+ */
+---
+
+<canvas class="starfield" id="starfield" aria-hidden="true"></canvas>
+
+<script>
+  const canvas = document.getElementById('starfield') as HTMLCanvasElement | null;
+
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const PIXEL = 3; // CSS pixels per canvas pixel
+      const MAX_STARS = 260;
+
+      interface Star {
+        x: number;
+        y: number;
+        size: number;
+        base: number;
+        phase: number;
+        speed: number;
+      }
+
+      interface Doodle {
+        kind: 'circle' | 'sparkle';
+        x: number;
+        y: number;
+        size: number;
+        base: number;
+        phase: number;
+        speed: number;
+      }
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let stars: Star[] = [];
+      let doodles: Doodle[] = [];
+      let cols = 0;
+      let rows = 0;
+      let frame = 0;
+      let rafId = 0;
+      let running = false;
+
+      const readPalette = () => {
+        const styles = getComputedStyle(document.documentElement);
+        return {
+          star: styles.getPropertyValue('--star').trim() || '#f2ecd9',
+          doodle: styles.getPropertyValue('--doodle').trim() || '#7f916a',
+          sparkle: styles.getPropertyValue('--sparkle').trim() || '#b98a45',
+        };
+      };
+
+      let palette = readPalette();
+
+      const seed = () => {
+        cols = Math.ceil(canvas.clientWidth / PIXEL);
+        rows = Math.ceil(canvas.clientHeight / PIXEL);
+        canvas.width = cols;
+        canvas.height = rows;
+        ctx.imageSmoothingEnabled = false;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+        const starCount = Math.min(MAX_STARS, Math.round(cols * rows * 0.0013));
+        stars = Array.from({ length: starCount }, () => ({
+          x: Math.floor(Math.random() * cols),
+          y: Math.floor(Math.random() * rows),
+          size: Math.random() < 0.16 ? 2 : 1,
+          base: Math.random() * 0.35 + 0.12,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.006 + 0.002,
+        }));
+
+        const doodleCount = Math.max(6, Math.min(14, Math.round((cols * rows) / 12000)));
+        doodles = Array.from({ length: doodleCount }, () => {
+          const kind: Doodle['kind'] = Math.random() < 0.5 ? 'circle' : 'sparkle';
+          return {
+            kind,
+            x: Math.floor(Math.random() * cols),
+            y: Math.floor(Math.random() * rows),
+            size: kind === 'circle' ? Math.floor(Math.random() * 3) + 2 : Math.floor(Math.random() * 3) + 2,
+            base: Math.random() * 0.2 + 0.32,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.0015 + 0.0006,
+          };
+        });
+      };
+
+      const plot = (x: number, y: number) => {
+        ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+      };
+
+      const pixelCircle = (cx: number, cy: number, r: number) => {
+        let x = r;
+        let y = 0;
+        let err = 1 - r;
+
+        while (x >= y) {
+          plot(cx + x, cy + y);
+          plot(cx + y, cy + x);
+          plot(cx - y, cy + x);
+          plot(cx - x, cy + y);
+          plot(cx - x, cy - y);
+          plot(cx - y, cy - x);
+          plot(cx + y, cy - x);
+          plot(cx + x, cy - y);
+
+          y++;
+          if (err < 0) {
+            err += 2 * y + 1;
+          } else {
+            x--;
+            err += 2 * (y - x) + 1;
+          }
+        }
+      };
+
+      const pixelSparkle = (cx: number, cy: number, size: number) => {
+        for (let i = -size; i <= size; i++) {
+          plot(cx, cy + i);
+          plot(cx + i, cy);
+        }
+
+        const tip = Math.max(1, size - 1);
+        plot(cx + tip, cy + tip);
+        plot(cx - tip, cy + tip);
+        plot(cx + tip, cy - tip);
+        plot(cx - tip, cy - tip);
+      };
+
+      const drawDoodle = (doodle: Doodle, alpha: number) => {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = doodle.kind === 'circle' ? palette.doodle : palette.sparkle;
+
+        if (doodle.kind === 'circle') {
+          pixelCircle(doodle.x, doodle.y, doodle.size);
+        } else {
+          pixelSparkle(doodle.x, doodle.y, doodle.size);
+          // A tiny companion sparkle, like the ✨ emoji.
+          pixelSparkle(doodle.x + doodle.size + 2, doodle.y - doodle.size - 2, 1);
+        }
+      };
+
+      const draw = () => {
+        ctx.clearRect(0, 0, cols, rows);
+        ctx.fillStyle = palette.star;
+
+        for (const s of stars) {
+          const twinkle = Math.sin(s.phase + frame * s.speed) * 0.16;
+          ctx.globalAlpha = Math.min(0.75, Math.max(0, s.base + twinkle));
+          ctx.fillRect(s.x, s.y, s.size, s.size);
+        }
+
+        for (const doodle of doodles) {
+          const twinkle = Math.sin(doodle.phase + frame * doodle.speed) * 0.06;
+          drawDoodle(doodle, Math.max(0, doodle.base + twinkle));
+        }
+
+        ctx.globalAlpha = 1;
+        frame++;
+      };
+
+      const loop = () => {
+        draw();
+        rafId = requestAnimationFrame(loop);
+      };
+
+      const start = () => {
+        if (running || reduced) return;
+        running = true;
+        rafId = requestAnimationFrame(loop);
+      };
+
+      const stop = () => {
+        running = false;
+        cancelAnimationFrame(rafId);
+      };
+
+      seed();
+      if (reduced) {
+        draw();
+      } else {
+        start();
+      }
+
+      // Pause the loop when the tab is hidden — no point burning frames.
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stop();
+        } else {
+          start();
+        }
+      });
+
+      // Re-read the palette when the theme switches, then repaint once.
+      window.addEventListener('themechange', () => {
+        palette = readPalette();
+        if (reduced) draw();
+      });
+
+      let resizeTimer: ReturnType<typeof setTimeout>;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          seed();
+          if (reduced) draw();
+        }, 150);
+      });
+    }
+  }
+</script>

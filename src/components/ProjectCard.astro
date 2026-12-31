@@ -1,0 +1,72 @@
+---
+import Icon from './Icon.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+  delay?: number;
+  /** Use h2 when the card is the top heading level on the page. */
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { project: p, delay = 0, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const { repo, demo, caseStudy } = p.links;
+const top = p.stack.slice(0, 3);
+const href = repo ?? demo ?? caseStudy;
+const isExternal = href?.startsWith('http');
+---
+
+<article class="project" data-reveal style={`--reveal-delay:${delay}s`}>
+  <div class="project__top">
+    <Heading class="project__title">
+      {
+        href ? (
+          <a
+            class="project__card-link"
+            href={href}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+          >
+            {p.title}
+          </a>
+        ) : (
+          p.title
+        )
+      }
+      {repo ? (
+        <Icon name="github" size={18} />
+      ) : demo || caseStudy ? (
+        <Icon name="external" size={18} />
+      ) : null}
+    </Heading>
+    <span class="project__year">{p.year}</span>
+  </div>
+
+  <p class="project__desc">{p.description}</p>
+
+  <div class="project__foot">
+    <span class={`status status--${p.status}`}>
+      <span class="dot" aria-hidden="true" />
+      <span class="sr-only">{p.status.replace('-', ' ')}</span>
+    </span>
+    <span>{top.join(' · ')}</span>
+
+    {
+      (repo || caseStudy) && (
+        <span class="project__links">
+          {repo && (
+            <a href={repo} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} source code`}>
+              <Icon name="github" size={14} /> Code
+            </a>
+          )}
+          {caseStudy && (
+            <a href={caseStudy} aria-label={`${p.title} write-up`}>
+              Notes
+            </a>
+          )}
+        </span>
+      )
+    }
+  </div>
+</article>

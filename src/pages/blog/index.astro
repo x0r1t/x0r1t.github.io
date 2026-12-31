@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostItem from '../../components/PostItem.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../data/site';
+import { getCollection } from 'astro:content';
+import { sortPosts, allTags } from '../../lib/posts';
+
+const posts = sortPosts(await getCollection('blog'));
+const tags = allTags(posts);
+---
+
+<BaseLayout
+  title="Blog"
+  description={`Notes, build logs and debugging write-ups from ${SITE.name}.`}
+>
+  <div class="page">
+    <div class="shell">
+      <header class="page__head" data-reveal>
+        <h1 class="page__title">Blogs &amp; write-ups</h1>
+        <p class="page__desc">
+          Notes about the things I'm learning & some CTF write-ups. Written mostly for
+          future-me.
+        </p>
+      </header>
+
+      {
+        tags.length > 0 && (
+          <div class="filter" data-reveal>
+            <button class="filter__btn" type="button" data-filter="all" aria-pressed="true">
+              All ({posts.length})
+            </button>
+            {tags.map((t) => (
+              <button class="filter__btn" type="button" data-filter={t} aria-pressed="false">
+                #{t}
+              </button>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="list" id="post-list">
+        {
+          posts.map((p) => (
+            <div class="post-cell" data-tags={p.data.tags.join(',')}>
+              <PostItem post={p} />
+            </div>
+          ))
+        }
+      </div>
+
+      {posts.length === 0 && <p class="prose-blurb">Nothing here yet — check back soon.</p>}
+
+      <p class="sr-only" id="filter-status" aria-live="polite" />
+
+      <p class="block" data-reveal>
+        <a class="arrow-link" href="/rss.xml">
+          Subscribe via RSS <Icon name="rss" size={15} />
+        </a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .post-cell .list__row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .post-cell .list__row {
+      grid-template-columns: 1fr auto auto;
+      align-items: baseline;
+      gap: 1.5rem;
+    }
+  }
+
+  /* `hidden` has to beat the grid display above, so restate it */
+  .post-cell[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const cells = Array.from(document.querySelectorAll<HTMLElement>('.post-cell'));
+  const status = document.getElementById('filter-status');
+
+  const apply = (value: string) => {
+    let shown = 0;
+    for (const cell of cells) {
+      const tags = (cell.dataset.tags ?? '').split(',');
+      const match = value === 'all' || tags.includes(value);
+      cell.hidden = !match;
+      if (match) shown++;
+    }
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === value)));
+    if (status) status.textContent = `${shown} post${shown === 1 ? '' : 's'} shown`;
+    const url = new URL(location.href);
+    if (value === 'all') url.searchParams.delete('tag');
+    else url.searchParams.set('tag', value);
+    history.replaceState({}, '', url);
+  };
+
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter ?? 'all')));
+
+  // Deep link support: /blog/?tag=embedded
+  const initial = new URL(location.href).searchParams.get('tag');
+  if (initial && buttons.some((b) => b.dataset.filter === initial)) {
+    apply(initial);
+  } else {
+    apply('all');
+  }
+</script>

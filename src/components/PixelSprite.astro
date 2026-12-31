@@ -1,0 +1,134 @@
+---
+/**
+ * Tiny pixel-art sprites drawn as SVG rects, so they stay crisp at any size
+ * and inherit the current theme. Use `#` for the main colour, `o` for the
+ * accent, `e` for eyes and `s` for screens.
+ */
+const SPRITES = {
+  star: [
+    '...#...',
+    '..###..',
+    '#######',
+    '.#####.',
+    '..###..',
+    '.##.##.',
+    '##...##',
+  ],
+  ufo: [
+    '.....ooo.....',
+    '....ooooo....',
+    '...ooooooo...',
+    '..#########..',
+    '#############',
+    '#############',
+    '.#.#.#.#.#.#.',
+    '..o.......o..',
+  ],
+  blackhole: [
+    '.......o.......',
+    '.......o.......',
+    '.....ooooo.....',
+    '...oo#####oo...',
+    '..o##.....##o..',
+    '.o##.......##o.',
+    'o##.........##o',
+    'o##.........##o',
+    'o##.........##o',
+    '.o##.......##o.',
+    '..o##.....##o..',
+    '...oo#####oo...',
+    '.....ooooo.....',
+    '.......o.......',
+    '.......o.......',
+  ],
+  comet: [
+    '..............o........',
+    '.............ooo.......',
+    '..............o...e....',
+    '................eeeee..',
+    '......#.......eeeeeee..',
+    '.....###....eeeeeeeee..',
+    '......#...####eeeeeee..',
+    '.........#######eee....',
+    '.......########........',
+    '......oo####...........',
+    '...o.oooo#.............',
+    '..oooooo...............',
+    '...ooo...e.............',
+    '..ooo...eee............',
+    '.oo......e.............',
+    'ooo....................',
+  ],
+  rocket: [
+    '....#....',
+    '...###...',
+    '..#####..',
+    '..#####..',
+    '.#######.',
+    '.##ooo##.',
+    '.##ooo##.',
+    '.#######.',
+    '..#####..',
+    '.##.#.##.',
+    '.#..#..#.',
+    '....o....',
+    '...ooo...',
+    '....o....',
+  ],
+  alien: [
+    '.#.....#.',
+    '..#...#..',
+    '..#####..',
+    '.#######.',
+    '##.###.##',
+    '#.ee.ee.#',
+    '#.ee.ee.#',
+    '##.###.##',
+    '.#######.',
+    '..#.#.#..',
+  ],
+} as const;
+
+interface Props {
+  name: keyof typeof SPRITES;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+
+const { name, size = 24, class: className = '', label } = Astro.props;
+const rows = SPRITES[name];
+const cols = Math.max(...rows.map((row) => row.length));
+const height = Math.round((size * rows.length) / cols);
+const fills: Record<string, string> = {
+  '#': 'currentColor',
+  o: 'var(--sprite-accent, var(--accent))',
+  e: 'var(--sprite-eye, var(--bg))',
+  s: 'var(--sprite-screen, var(--accent-3))',
+};
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={height}
+  viewBox={`0 0 ${cols} ${rows.length}`}
+  class={`pixel-sprite ${className}`}
+  shape-rendering="crispEdges"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {
+    rows.map((row, y) =>
+      row
+        .split('')
+        .map((cell, x) =>
+          cell === '.' ? null : (
+            <rect x={x} y={y} width="1" height="1" fill={fills[cell] ?? 'currentColor'} />
+          )
+        )
+    )
+  }
+</svg>

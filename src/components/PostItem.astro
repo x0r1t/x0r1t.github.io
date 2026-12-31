@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import { formatDate, readingTime, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  /** Use h3 when the list sits under a section heading. */
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+const { title, description, pubDate, tags } = post.data;
+---
+
+<a class="list__row" href={`/blog/${post.id}/`} data-reveal>
+  <div>
+    <Heading class="list__title">{title}</Heading>
+    <p class="list__body">{description}</p>
+    {
+      tags.length > 0 && (
+        <div class="tag-row list__tags">
+          {tags.map((t) => (
+            <span class="tag">{t}</span>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <span class="list__meta">
+    {formatDate(pubDate)}
+    {readingTime(post) && ` · ${readingTime(post)}`}
+  </span>
+
+  <span class="list__arrow" aria-hidden="true">
+    <Icon name="arrow-right" size={16} />
+  </span>
+</a>

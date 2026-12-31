@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://x0r1t.github.io/sitemap-index.xml

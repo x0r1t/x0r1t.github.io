@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout title="Contact" description={`Get in touch with ${SITE.name} — ${SITE.role}.`}>
+  <div class="page">
+    <div class="shell">
+      <header class="page__head" data-reveal>
+        <h1 class="page__title">Let's talk</h1>
+        <p class="page__desc">
+          Roles, collaborations, or questions about a project — all welcome.
+        </p>
+      </header>
+
+      <div class="contact-list" data-reveal>
+        {
+          SITE.socials.map((s) => (
+            <a class="contact-row" href={s.href} target="_blank" rel="noopener noreferrer me">
+              <span class="contact-row__key">
+                <Icon name={s.icon} size={18} />
+                {s.label}
+              </span>
+              <span class="contact-row__value">{s.href.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <p class="block" data-reveal>
+        <a class="arrow-link" href="/blog/">
+          Or read the blog <Icon name="arrow-right" size={15} />
+        </a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

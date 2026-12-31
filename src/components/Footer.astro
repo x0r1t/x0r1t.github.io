@@ -1,0 +1,26 @@
+---
+import PixelSprite from './PixelSprite.astro';
+import { SITE } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="shell footer__inner">
+    <span class="footer__made">
+      <PixelSprite name="star" size={12} />
+      {SITE.copyright || `© ${year} ${SITE.name}`}
+    </span>
+
+    <ul class="footer__links">
+      <li><a href="/projects/">Projects</a></li>
+      <li><a href="/blog/">Blog</a></li>
+      <li><a href="/rss.xml">RSS</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+
+    <span>
+      Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>
+    </span>
+  </div>
+</footer>

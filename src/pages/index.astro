@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostItem from '../components/PostItem.astro';
+import PixelSprite from '../components/PixelSprite.astro';
+import Icon from '../components/Icon.astro';
+
+import { SITE } from '../data/site';
+import { PROJECTS } from '../data/projects';
+import { getCollection } from 'astro:content';
+import { sortPosts } from '../lib/posts';
+
+const featured = PROJECTS.filter((p) => p.featured).slice(0, 3);
+const latest = sortPosts(await getCollection('blog')).slice(0, 3);
+---
+
+<BaseLayout>
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero__ghost" aria-hidden="true">
+      <span>{SITE.welcome}</span>
+    </div>
+
+    <div class="hero__pixels" aria-hidden="true">
+      <PixelSprite name="comet" size={96} class="hero__pixel hero__pixel--comet" />
+      <PixelSprite name="ufo" size={72} class="hero__pixel hero__pixel--ufo" />
+      <PixelSprite name="blackhole" size={60} class="hero__pixel hero__pixel--blackhole" />
+      <PixelSprite name="rocket" size={40} class="hero__pixel hero__pixel--rocket" />
+    </div>
+
+    <div class="shell hero__inner">
+      <div class="hero__bar">
+        <div>
+          <h1 class="hero__hi">{SITE.greeting}</h1>
+          <p class="hero__tag">{SITE.tagline}</p>
+        </div>
+
+        <div class="hero__links">
+          <a class="arrow-link" href="/projects/">
+            See my work <Icon name="arrow-right" size={16} />
+          </a>
+          <a class="arrow-link" href="/contact/">
+            Get in touch <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="shell block">
+    <div class="head" data-reveal>
+      <span class="head__label">About</span>
+      <h2 class="head__title">$whoami_</h2>
+    </div>
+
+    <div data-reveal>
+      {SITE.bio.map((p) => <p class="prose-blurb">{p}</p>)}
+      <p style="margin-top: 1.5rem">
+        <a class="arrow-link arrow-link--up" href="/about/">
+          More about me <Icon name="arrow-right" size={15} />
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= FEATURED PROJECTS ================= -->
+  <section class="shell block">
+    <div class="head" data-reveal>
+      <span class="head__label">Selected work</span>
+      <h2 class="head__title">Projects</h2>
+      <p class="head__sub">
+        Most of these exist because curiosity collided with boredom.
+      </p>
+    </div>
+
+    <div class="project-grid">
+      {featured.map((p, i) => <ProjectCard project={p} delay={i * 0.06} />)}
+    </div>
+
+    <p style="margin-top: 1.75rem" data-reveal>
+      <a class="arrow-link" href="/projects/">
+        All {PROJECTS.length} projects <Icon name="arrow-right" size={15} />
+      </a>
+    </p>
+  </section>
+
+  <!-- ================= LATEST WRITING ================= -->
+  {
+    latest.length > 0 && (
+      <section class="shell block">
+        <div class="head" data-reveal>
+          <span class="head__label">Writing</span>
+          <h2 class="head__title">Latest from the blog</h2>
+        </div>
+
+        <div class="list">
+          {latest.map((p) => (
+            <PostItem post={p} headingLevel="h3" />
+          ))}
+        </div>
+
+        <p style="margin-top: 1.75rem" data-reveal>
+          <a class="arrow-link" href="/blog/">
+            All posts <Icon name="arrow-right" size={15} />
+          </a>
+        </p>
+      </section>
+    )
+  }
+</BaseLayout>

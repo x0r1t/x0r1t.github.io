@@ -1,0 +1,90 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { SITE } from '../data/site';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/about/', label: 'About' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/blog/', label: 'Blog' },
+  { href: '/contact/', label: 'Contact' },
+];
+
+const { pathname } = Astro.url;
+const isActive = (href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href);
+---
+
+<header class="nav">
+  <div class="shell nav__inner">
+    <a class="nav__logo" href="/">{SITE.name}</a>
+
+    <nav aria-label="Main">
+      <ul class="nav__links" id="nav-links">
+        {
+          links.map((l) => (
+            <li>
+              <a class="nav__link" href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="nav__end">
+      <ThemeToggle />
+      <button
+        class="nav__burger"
+        type="button"
+        id="nav-burger"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="nav-links"
+      >
+        <svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+          <g class="nav__burger-lines">
+            <rect x="2" y="3" width="12" height="2"></rect>
+            <rect x="2" y="7" width="12" height="2"></rect>
+            <rect x="2" y="11" width="12" height="2"></rect>
+          </g>
+          <g class="nav__burger-close">
+            <rect x="3" y="3" width="2" height="2"></rect>
+            <rect x="5" y="5" width="2" height="2"></rect>
+            <rect x="7" y="7" width="2" height="2"></rect>
+            <rect x="9" y="9" width="2" height="2"></rect>
+            <rect x="11" y="11" width="2" height="2"></rect>
+            <rect x="11" y="3" width="2" height="2"></rect>
+            <rect x="9" y="5" width="2" height="2"></rect>
+            <rect x="5" y="9" width="2" height="2"></rect>
+            <rect x="3" y="11" width="2" height="2"></rect>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const burger = document.getElementById('nav-burger');
+  const links = document.getElementById('nav-links');
+
+  const setOpen = (open: boolean) => {
+    links?.setAttribute('data-open', String(open));
+    burger?.setAttribute('aria-expanded', String(open));
+    burger?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+
+  burger?.addEventListener('click', () => {
+    setOpen(links?.dataset.open !== 'true');
+  });
+
+  links?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setOpen(false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+</script>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../data/site';
+import { PROJECTS } from '../data/projects';
+---
+
+<BaseLayout
+  title="Projects"
+  description={`Projects by ${SITE.name} — figuring out by reinventing the wheel`}
+>
+  <div class="page">
+    <div class="shell">
+      <header class="page__head" data-reveal>
+        <h1 class="page__title">Projects</h1>
+        <p class="page__desc">
+          Most of these exist because curiosity collided with boredom.
+        </p>
+      </header>
+
+      <div class="project-grid">
+        {PROJECTS.map((p, i) => <ProjectCard project={p} delay={(i % 2) * 0.06} headingLevel="h2" />)}
+      </div>
+
+      <p class="block" data-reveal>
+        <a class="arrow-link" href="/contact/">
+          Ask me about any of them <Icon name="arrow-right" size={15} />
+        </a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

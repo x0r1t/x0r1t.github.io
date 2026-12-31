@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../data/site';
+import { SKILLS } from '../data/skills';
+---
+
+<BaseLayout title="About" description={`About ${SITE.name} — ${SITE.role}.`}>
+  <div class="page">
+    <div class="shell">
+      <header class="page__head" data-reveal>
+        <h1 class="page__title">About</h1>
+        <p class="page__desc">{SITE.tagline}</p>
+      </header>
+
+      <!-- Story -->
+      <section class="prose" data-reveal>
+        <h2 style="margin-top: 0">The short story</h2>
+        {SITE.bio.map((p) => <p>{p}</p>)}
+
+        <h2>How I got here</h2>
+        <p>
+        I. Installed. Linux. Yeah, that pretty much sums it up. This led me to learn more about Linux,
+        Open-source, systems programming and security. One of the best things that linux does is that it doesn't
+        hide anything from the user, nor does it prevent an action by the user.
+        This naturally creates an environment that leads users to learn about their computers 
+        on a deeper level, which is what happened with me.
+        </p>
+        <p>
+          Somewhere along the way, I met people with similar interests and it's not an exaggeration to say that
+          I would not be who I am if not for these wonderful people. Most of the things I do is because I saw someone 
+          doing them and thought "wow, that's so cool".
+        </p>
+
+        <h2>Philosophy</h2>
+        <blockquote>
+            "Perfecting oneself is as much unlearning as it is learning" — Edsger Dijkstra
+        </blockquote>
+      </section>
+
+      <!-- Skills -->
+      <section class="block">
+        <div class="head" data-reveal>
+          <span class="head__label">Toolkit</span>
+          <h2 class="head__title">Tech stack</h2>
+        </div>
+
+        <dl class="skills" data-reveal>
+          {
+            SKILLS.map((s) => (
+              <div>
+                <dt>{s.title}</dt>
+                <dd>
+                  {s.items.map((it) => (
+                    <span class="tag">{it}</span>
+                  ))}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <p class="block" data-reveal>
+        <a class="arrow-link" href="/contact/">
+          Get in touch <Icon name="arrow-right" size={15} />
+        </a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>
