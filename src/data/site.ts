@@ -43,7 +43,5 @@ export const SEO = {
     'cybersecurity',
     'open source',
   ],
-  // ✏️  Drop a 1200×630 PNG at public/images/og.png (or change this path).
-  //     Most social platforms refuse SVG here, so a real PNG is worth the 30 seconds.
-  ogImage: '/images/og.png',
+  ogImage: '/images/og.png?v=2',
 };
