@@ -77,7 +77,7 @@
 
   --scanline: rgba(255, 255, 255, 0.025);
   --star: #f2ecd9;
-  --doodle: #6ee7d8;
+  --doodle: #3b3450;
   --sparkle: #ff6b9d;
 
   --stars: 1;
@@ -116,9 +116,9 @@
   --ghost-to: rgba(46, 41, 35, 0.38);
 
   --scanline: rgba(46, 41, 35, 0.05);
-  --star: #5f5142;
-  --doodle: #7f916a;
-  --sparkle: #b98a45;
+  --star: #a99d8c;
+  --doodle: #b0a998;
+  --sparkle: #b0a08b;
 
   --stars: 1;
 }
